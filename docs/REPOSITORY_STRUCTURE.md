@@ -1,6 +1,6 @@
 # Repository Structure
 
-The initial Block 01 skeleton has been expanded in Block 02 into the following working backend structure. The later AI and dashboard modules remain planned for their respective milestones.
+The initial Block 01 skeleton has been expanded through Block 03 into a working API, Anthropic intelligence layer and safety checks. The dashboard remains planned for Block 04.
 
 ```text
 AI-Powered-Support-Ticket-Intelligence-System/
@@ -16,26 +16,36 @@ AI-Powered-Support-Ticket-Intelligence-System/
 │   ├── db/
 │   │   ├── base.py              # SQLAlchemy declarative base
 │   │   ├── database.py          # Engine, sessions and request dependency
+│   │   ├── migrations.py        # Forward-only schema upgrades
 │   │   └── models.py            # Ticket ORM model
 │   ├── schemas/
-│   │   └── ticket.py            # Pydantic request/response models and enums
+│   │   ├── ticket.py            # Pydantic request/response models and enums
+│   │   └── ai.py                # Validated structured AI output model
 │   ├── services/
-│   │   └── ticket_service.py    # Ticket persistence operations
+│   │   ├── ai_service.py        # Anthropic adapter, output and safety validation
+│   │   └── ticket_service.py    # Ticket persistence and analysis results
 │   └── static/                  # Dashboard assets (Block 04)
 ├── docs/
 │   ├── API_SPECIFICATION.md
 │   ├── BLOCK_01_SUBMISSION_NOTE.md
 │   ├── BLOCK_02_EVIDENCE.md
+│   ├── BLOCK_03_EVIDENCE.md
+│   ├── STRUCTURED_OUTPUT_EXAMPLES.md
+│   ├── ANTHROPIC_CONFIGURATION.md
 │   ├── database_schema.sql
 │   ├── REPOSITORY_STRUCTURE.md
 │   └── TECHNICAL_BLUEPRINT.md
+├── scripts/
+│   └── run_block03_live_tests.ps1 # Five synthetic live provider checks
 ├── tests/
 │   ├── conftest.py
-│   └── test_api.py
+│   ├── test_api.py
+│   ├── test_ai_pipeline.py
+│   └── test_migrations.py
 ├── .env.example
 ├── .gitignore
 ├── README.md
 └── requirements.txt
 ```
 
-The separation keeps HTTP routing, validation, persistence and business workflows independently testable. Block 03 will add the AI provider and safety modules; Block 04 will add the live dashboard assets.
+The separation keeps HTTP routing, validation, AI-provider communication, safety controls and persistence independently testable. Block 04 will add the live dashboard assets.

@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,6 +10,11 @@ class Settings(BaseSettings):
     app_name: str = "AI-Powered Support Ticket Intelligence System"
     app_env: str = "development"
     database_url: str = "sqlite:///./support_tickets.db"
+    ai_provider: str = "anthropic"
+    anthropic_api_key: SecretStr | None = None
+    anthropic_model: str = "claude-sonnet-5-5"
+    ai_timeout_seconds: float = 35.0
+    ai_max_tokens: int = 900
 
     model_config = SettingsConfigDict(
         env_file=".env",

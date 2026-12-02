@@ -1,19 +1,45 @@
 # AI-Powered Support Ticket Intelligence System
 
-**Project 01 | Block 02: Backend & Database Engineering**
+**Project 01 | Block 03: AI Integration & Intelligence Layer**
 
-A support-ticket intelligence application that accepts customer messages, classifies category, priority, sentiment and intent, drafts a professional response, and flags cases that need human review. The current Block 02 milestone implements validated ticket intake, persistent storage, retrieval endpoints, and database health monitoring. AI analysis is integrated in Block 03.
+A support-ticket intelligence application that accepts customer messages through an API, classifies category/priority/sentiment/intent, drafts a professional customer response, stores the result, and flags cases that need human review.
 
-## Implemented in Block 02
+## Implemented so far
 
-- **Backend/API:** Python 3.11+ and FastAPI
-- **Validation:** Pydantic v2 request and response models
-- **Persistence:** SQLite with SQLAlchemy 2.x
-- **Endpoints:** `POST /tickets/analyze`, `GET /tickets`, `GET /tickets/{id}`, `GET /health`
-- **Error handling:** request validation, not-found handling, safe database-unavailable responses
-- **Tests:** pytest and FastAPI TestClient, including persistence across app restart
+### Block 01 — Technical planning
+- Architecture diagram, technology rationale, database schema, API contract, repository structure.
 
-`POST /tickets/analyze` currently accepts and stores the ticket with `analysis_status: "pending"`. Classification and response fields remain `null` until Block 03 adds the AI pipeline. This is intentional and avoids representing unperformed AI analysis as a completed result.
+### Block 02 — Backend and database
+- Python 3.11+ and FastAPI.
+- Pydantic v2 validation.
+- SQLite with SQLAlchemy 2.x.
+- Required ticket intake, list, detail and health endpoints.
+- Database persistence, pagination, safe errors and restart-persistence coverage.
+
+### Block 03 — AI intelligence layer
+- Anthropic Python SDK and Messages API structured JSON output.
+- Category: `Billing`, `Technical Support`, `Account`, `General Inquiry`, `Other`.
+- Priority: `Low`, `Medium`, `High`, `Critical`.
+- Sentiment: `Positive`, `Neutral`, `Negative`, `Mixed`.
+- Short intent classification and professional response draft.
+- Pydantic validation of model output.
+- Prompt-injection and unsupported-commitment safeguards.
+- Human-review escalation for critical, financial, account-security and suspicious cases.
+- Safe failure behavior: tickets are retained if the provider is unavailable or output validation fails.
+- Response-draft spacing normalization and sentiment consistency rules for clear adverse experiences.
+
+The response is a draft only. The system does not automatically send customer messages, issue refunds, change accounts, or claim that an action was completed.
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Python + FastAPI |
+| Validation | Pydantic v2 |
+| Database | SQLite + SQLAlchemy |
+| AI | Anthropic Messages API |
+| Testing | pytest + FastAPI TestClient |
+| Frontend | HTML, CSS, JavaScript (Block 04) |
 
 ## Project structure
 
@@ -22,13 +48,14 @@ AI-Powered-Support-Ticket-Intelligence-System/
 ├── app/
 │   ├── api/routes/          # Ticket and health endpoints
 │   ├── core/                # Environment-based settings
-│   ├── db/                  # SQLAlchemy engine, session and ORM model
-│   ├── schemas/             # Pydantic request/response contracts
-│   ├── services/            # Ticket persistence workflow
+│   ├── db/                  # SQLAlchemy engine, models and migrations
+│   ├── schemas/             # Request, response and AI output contracts
+│   ├── services/            # Ticket persistence and Anthropic AI pipeline
 │   ├── static/              # Dashboard assets (Block 04)
 │   └── main.py              # FastAPI app factory and entry point
-├── docs/                    # Architecture, schema, API and milestone evidence
-├── tests/                   # Automated API and persistence tests
+├── docs/                    # Technical and milestone evidence
+├── scripts/                 # Candidate-side live verification scripts
+├── tests/                   # API, persistence, AI and safety tests
 ├── .env.example             # Configuration template; no real secrets
 ├── .gitignore
 └── requirements.txt
@@ -37,22 +64,33 @@ AI-Powered-Support-Ticket-Intelligence-System/
 ## Setup (Windows PowerShell)
 
 ```powershell
-py -3.11 -m venv .venv
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
 ```
 
-If `.env` already exists, do not overwrite your local settings. The default database is `support_tickets.db` in the project root and is created automatically.
+Add the authorized Anthropic API key and model to local `.env`:
 
-## Run the automated tests
+```dotenv
+AI_PROVIDER=anthropic
+ANTHROPIC_API_KEY=your_authorized_anthropic_api_key
+ANTHROPIC_MODEL=claude-sonnet-5-5
+AI_TIMEOUT_SECONDS=35
+AI_MAX_TOKENS=900
+```
+
+Do not overwrite an existing `.env`. Never commit `.env` or paste API keys into chat, source code, screenshots, logs, or GitHub. See `docs/ANTHROPIC_CONFIGURATION.md` for the full setup and safety notes.
+
+## Run automated tests
 
 ```powershell
 python -m pytest -v
 ```
 
-Block 02 verification result: **15 tests passed** in the development environment. See `docs/BLOCK_02_EVIDENCE.md` for coverage and sample requests.
+Provider-mocked tests verify the structured pipeline and safeguards without consuming API credits. Once the local API key is configured and authorized, run `powershell -ExecutionPolicy Bypass -File .\scripts\run_block03_live_tests.ps1` for five real Anthropic-backed synthetic test cases. See `docs/BLOCK_03_EVIDENCE.md`.
 
 ## Run the API
 
@@ -60,35 +98,36 @@ Block 02 verification result: **15 tests passed** in the development environment
 uvicorn app.main:app --reload
 ```
 
-- Interactive API docs: `http://127.0.0.1:8000/docs`
+- Swagger UI: `http://127.0.0.1:8000/docs`
 - Health check: `http://127.0.0.1:8000/health`
-- Ticket collection: `http://127.0.0.1:8000/tickets`
+- Tickets: `http://127.0.0.1:8000/tickets`
 
-### PowerShell API smoke test
+## API endpoint summary
 
-```powershell
-$body = @{ message = "I need help accessing my account." } | ConvertTo-Json
-$created = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/tickets/analyze" -ContentType "application/json" -Body $body
-$created | ConvertTo-Json -Depth 5
-Invoke-RestMethod -Method Get -Uri "http://127.0.0.1:8000/tickets" | ConvertTo-Json -Depth 5
-Invoke-RestMethod -Method Get -Uri "http://127.0.0.1:8000/tickets/$($created.id)" | ConvertTo-Json -Depth 5
-Invoke-RestMethod -Method Get -Uri "http://127.0.0.1:8000/health" | ConvertTo-Json
-```
+| Method | Endpoint | Function |
+|---|---|---|
+| POST | `/tickets/analyze` | Store, analyze and return a ticket |
+| GET | `/tickets` | List tickets with pagination and filters |
+| GET | `/tickets/{id}` | Retrieve one ticket |
+| GET | `/health` | Check API and database health |
 
-## Configuration and secrets
+If Anthropic is unavailable or the structured output fails validation, the ticket is still saved and returned with `analysis_status=failed` and human review required. This avoids losing customer tickets and does not invent an AI result.
 
-The app reads `APP_NAME`, `APP_ENV`, and `DATABASE_URL` from the environment or local `.env`. Keep real API keys only in the local `.env` file. Never commit `.env` or paste secrets into source code, screenshots, logs, or GitHub. AI provider configuration is used in Block 03.
+## Evidence and documentation
 
-## Milestone delivery
+- `docs/TECHNICAL_BLUEPRINT.md`
+- `docs/API_SPECIFICATION.md`
+- `docs/database_schema.sql`
+- `docs/BLOCK_02_EVIDENCE.md`
+- `docs/BLOCK_03_EVIDENCE.md`
+- `docs/STRUCTURED_OUTPUT_EXAMPLES.md`
+- `docs/ANTHROPIC_CONFIGURATION.md`
 
-| Block | Deadline | Outcome |
-|---|---:|---|
-| 01 | 12:30 PM | Architecture, stack rationale, database schema, API contract, repository skeleton |
-| 02 | 2:00 PM | FastAPI backend, Pydantic validation, SQLite persistence, endpoint evidence |
-| 03 | 3:15 PM | AI classification, response generation, safeguards, five test cases |
-| 04 | 4:15 PM | Integrated ticket dashboard |
-| 05 | 5:00 PM | 15+ scenario test report and fixes |
-| 06 | 5:30 PM | Clean codebase and complete technical documentation |
-| 07 | 6:00 PM | Final demo and project submission |
+## Remaining milestones
 
-See `docs/TECHNICAL_BLUEPRINT.md`, `docs/API_SPECIFICATION.md`, and `docs/BLOCK_02_EVIDENCE.md` for technical details.
+| Block | Outcome |
+|---|---|
+| 04 | Functional dashboard connected to live backend APIs |
+| 05 | 15+ scenario QA report and API/database failure tests |
+| 06 | Final code cleanup, README, setup and limitations |
+| 07 | Complete application demonstration and final submission |

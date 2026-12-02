@@ -20,10 +20,11 @@ def test_create_ticket_persists_pending_record(client):
     body = response.json()
     assert body["id"] == 1
     assert body["message"] == "I need help with my account."
-    assert body["analysis_status"] == "pending"
-    assert body["category"] is None
-    assert body["priority"] is None
-    assert body["response_draft"] is None
+    assert body["analysis_status"] == "completed"
+    assert body["category"] == "General Inquiry"
+    assert body["priority"] == "Low"
+    assert body["response_draft"]
+    assert body["prompt_injection_detected"] is False
     assert len(body["ticket_ref"]) == 36
 
     detail = client.get(f"/tickets/{body['id']}")
@@ -131,9 +132,12 @@ def test_database_write_failure_returns_safe_503(client):
     assert "simulated database failure" not in response.text
 
 
-def test_ticket_persists_across_application_restart(tmp_path):
+def test_ticket_persists_across_application_restart(tmp_path, monkeypatch):
     database_url = f"sqlite:///{tmp_path / 'restart-check.db'}"
 
+    from tests.conftest import default_analysis
+
+    monkeypatch.setattr("app.api.routes.tickets.analyze_with_anthropic", default_analysis)
     first_engine = build_engine(database_url)
     first_app = create_app(engine=first_engine)
     with TestClient(first_app) as first_client:
@@ -149,4 +153,4 @@ def test_ticket_persists_across_application_restart(tmp_path):
         retrieved = second_client.get(f"/tickets/{ticket_id}")
         assert retrieved.status_code == 200
         assert retrieved.json()["message"] == "Keep this record after restart."
-        assert retrieved.json()["analysis_status"] == "pending"
+        assert retrieved.json()["analysis_status"] == "completed"

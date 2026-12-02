@@ -24,9 +24,6 @@ class Ticket(Base):
         String(36), unique=True, nullable=False, default=lambda: str(uuid.uuid4())
     )
     message: Mapped[str] = mapped_column(Text, nullable=False)
-
-    # Nullable analysis fields are intentional in Block 02. The AI pipeline is
-    # implemented in Block 03, so newly accepted tickets begin as "pending".
     analysis_status: Mapped[str] = mapped_column(
         String(20), nullable=False, default="pending", server_default="pending"
     )
@@ -37,9 +34,11 @@ class Ticket(Base):
     response_draft: Mapped[str | None] = mapped_column(Text, nullable=True)
     needs_human_review: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     review_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    prompt_injection_detected: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
     ai_provider: Mapped[str | None] = mapped_column(String(40), nullable=True)
     ai_model: Mapped[str | None] = mapped_column(String(100), nullable=True)
-
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
     )

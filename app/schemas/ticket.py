@@ -62,6 +62,7 @@ class TicketResponse(BaseModel):
     response_draft: str | None = None
     needs_human_review: bool | None = None
     review_reason: str | None = None
+    prompt_injection_detected: bool = False
     ai_provider: str | None = None
     ai_model: str | None = None
     created_at: datetime

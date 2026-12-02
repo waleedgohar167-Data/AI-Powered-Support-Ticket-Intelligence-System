@@ -11,6 +11,7 @@ from app.api.routes.tickets import router as tickets_router
 from app.core.config import get_settings
 from app.db.base import Base
 from app.db.database import build_engine, build_session_factory
+from app.db.migrations import upgrade_schema
 from app.db import models  # noqa: F401 - register ORM models with Base.metadata
 
 logger = logging.getLogger(__name__)
@@ -26,17 +27,18 @@ def create_app(engine: Engine | None = None) -> FastAPI:
     async def lifespan(application: FastAPI):
         try:
             Base.metadata.create_all(bind=database_engine)
+            upgrade_schema(database_engine)
         except Exception as exc:  # allow /health to report startup DB failure
-            logger.exception("Database schema initialization failed: %s", type(exc).__name__)
+            logger.exception("Database schema initialization failed (%s).", type(exc).__name__)
         yield
         database_engine.dispose()
 
     application = FastAPI(
         title=settings.app_name,
-        version="0.2.0",
+        version="0.3.0",
         description=(
-            "Support ticket intake and persistence API. Block 02 stores validated "
-            "tickets; AI classification and response drafting are added in Block 03."
+            "Support ticket intake, Anthropic-powered classification, safe response "
+            "drafting, structured output validation, and human-review escalation."
         ),
         lifespan=lifespan,
     )

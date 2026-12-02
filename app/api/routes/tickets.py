@@ -1,11 +1,14 @@
-"""Ticket intake and retrieval endpoints."""
+"""Ticket analysis and retrieval endpoints."""
 
+import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.db.database import get_db
+from app.schemas.ai import TicketAnalysis
 from app.schemas.ticket import (
     TicketCategory,
     TicketCreate,
@@ -13,13 +16,17 @@ from app.schemas.ticket import (
     TicketPriority,
     TicketResponse,
 )
+from app.services.ai_service import AIServiceError, analyze_with_anthropic, apply_safety_controls
 from app.services.ticket_service import (
     StorageUnavailableError,
     create_ticket,
     get_ticket,
     list_tickets,
+    mark_ticket_analysis_failed,
+    save_ticket_analysis,
 )
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/tickets", tags=["tickets"])
 DbSession = Annotated[Session, Depends(get_db)]
 
@@ -28,12 +35,31 @@ DbSession = Annotated[Session, Depends(get_db)]
     "/analyze",
     response_model=TicketResponse,
     status_code=status.HTTP_201_CREATED,
-    summary="Accept and store a support ticket",
+    summary="Accept, analyze, and store a support ticket",
 )
 def analyze_ticket(payload: TicketCreate, db: DbSession) -> TicketResponse:
-    """Store a validated ticket as pending; AI enrichment arrives in Block 03."""
+    """Persist intake, classify with Anthropic, validate, and store the result."""
+    settings = get_settings()
     try:
-        return create_ticket(db, payload)
+        ticket = create_ticket(db, payload)
+        try:
+            analysis: TicketAnalysis = analyze_with_anthropic(ticket.message, settings=settings)
+            analysis = apply_safety_controls(ticket.message, analysis)
+            return save_ticket_analysis(
+                db,
+                ticket,
+                analysis,
+                provider="anthropic",
+                model=settings.anthropic_model,
+            )
+        except AIServiceError as exc:
+            logger.warning("Ticket %s requires manual review after AI failure (%s).", ticket.id, type(exc).__name__)
+            return mark_ticket_analysis_failed(
+                db,
+                ticket,
+                provider="anthropic",
+                model=settings.anthropic_model,
+            )
     except StorageUnavailableError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,

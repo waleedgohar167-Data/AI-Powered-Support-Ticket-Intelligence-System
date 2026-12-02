@@ -1,6 +1,6 @@
--- Block 02 persistent schema.
--- Classification fields remain nullable while analysis_status='pending'.
--- Block 03 fills these fields only after validated AI output is available.
+-- Block 03 persistent schema.
+-- AI-derived fields remain nullable for failed/pending analyses.
+-- prompt_injection_detected records the deterministic/model safety flag.
 
 CREATE TABLE IF NOT EXISTS tickets (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS tickets (
     response_draft TEXT NULL,
     needs_human_review BOOLEAN NULL,
     review_reason TEXT NULL,
+    prompt_injection_detected BOOLEAN NOT NULL DEFAULT FALSE,
     ai_provider VARCHAR(40) NULL,
     ai_model VARCHAR(100) NULL,
     created_at DATETIME NOT NULL

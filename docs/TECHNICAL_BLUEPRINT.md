@@ -58,8 +58,8 @@ flowchart TD
 - `app/db/models.py`: persistent ticket model.
 - `app/schemas/ticket.py`: request, analysis result and response models.
 - `app/services/ticket_service.py`: orchestration and persistence workflow.
-- `app/services/ai_provider.py`: provider interface and concrete adapter.
-- `app/services/safety.py`: review triggers and output safety checks.
+- `app/services/ai_service.py`: Anthropic Messages API adapter, structured output validation, prompt-injection detection and response safety checks.
+- `app/db/migrations.py`: forward-only database migration for the Block 03 prompt-injection flag.
 - `app/static/`: dashboard HTML, CSS and JavaScript.
 
 ## 5. Database design
@@ -79,11 +79,12 @@ One primary `tickets` table is sufficient for the required scope. Each accepted 
 | `response_draft` | TEXT | Nullable generated response; draft only, not auto-sent |
 | `needs_human_review` | BOOLEAN | Nullable until analysis determines review status |
 | `review_reason` | TEXT, nullable | Explanation for escalation |
+| `prompt_injection_detected` | BOOLEAN | Whether a prompt-override attempt was detected |
 | `ai_provider` | VARCHAR(40), nullable | Provider name used for the analysis |
 | `ai_model` | VARCHAR(100), nullable | Model identifier used, when available |
 | `created_at` | DATETIME | UTC creation timestamp |
 
-The SQL definition is in `docs/database_schema.sql`.
+The SQL definition is in `docs/database_schema.sql`. Block 03 includes a forward-only migration that adds `prompt_injection_detected` to an existing Block 02 database without deleting stored tickets.
 
 ## 6. Classification contract
 
@@ -133,7 +134,7 @@ The generated response is a **draft**. It must not claim that a refund was issue
 | `GET` | `/tickets/{id}` | Retrieve one ticket by numeric database ID |
 | `GET` | `/health` | Check API and database health |
 
-Full request/response examples and error behavior are in `docs/API_SPECIFICATION.md`.
+Full request/response examples and error behavior are in `docs/API_SPECIFICATION.md`. `POST /tickets/analyze` now performs the Anthropic analysis and persists a validated result; provider/schema failures retain the ticket and route it for manual review.
 
 ## 9. Non-functional requirements
 
