@@ -1,0 +1,13 @@
+flowchart TD
+    U[Customer / Agent] --> UI[Web Dashboard]
+    UI --> API[FastAPI REST API]
+    API --> REQ[Pydantic Request Validation]
+    REQ --> ORCH[Ticket Analysis Service]
+    ORCH --> SAFE[Input Safety and Escalation Rules]
+    SAFE --> LLM[LLM Provider Adapter]
+    LLM --> PARSE[Structured Output Parsing and Validation]
+    PARSE --> POLICY[Response Safety and Human Review Check]
+    POLICY --> DB[(SQLite Database via SQLAlchemy)]
+    DB --> API
+    API --> UI
+    API --> HEALTH[Health Check]
