@@ -61,3 +61,11 @@ app/static/
 tests/test_dashboard.py # Dashboard route, static assets and API wiring checks
 docs/BLOCK_04_EVIDENCE.md # Frontend integration and verification evidence
 ```
+
+
+## Block 05 additions
+
+- `tests/test_block05_qa.py` — 16 ticket scenario cases plus invalid input, provider outage, API storage failure, and database failure checks.
+- `scripts/run_block05_qa.ps1` — full QA/regression runner; saves verbose output under `output/`.
+- `docs/BLOCK_05_TEST_REPORT.md` — scenario matrix, pass/fail expectations, failure-handling matrix, limitations.
+- `docs/BLOCK_05_EVIDENCE.md` — concise milestone evidence and execution commands.

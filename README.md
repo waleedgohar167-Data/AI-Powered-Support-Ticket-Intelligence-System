@@ -140,13 +140,34 @@ If Anthropic is unavailable or the structured output fails validation, the ticke
 - `docs/BLOCK_03_EVIDENCE.md`
 - `docs/STRUCTURED_OUTPUT_EXAMPLES.md`
 - `docs/BLOCK_04_EVIDENCE.md`
+- `docs/BLOCK_05_TEST_REPORT.md`
+- `docs/BLOCK_05_EVIDENCE.md`
 - `docs/ANTHROPIC_CONFIGURATION.md`
+
+
+## Block 05 — Testing & Quality Assurance
+
+Block 05 adds a repeatable QA matrix with 16 ticket scenarios and additional API, validation, provider-failure, and database-failure checks. The test suite covers billing disputes, refunds, complaints, technical incidents, account access/security, service outages, positive feedback, ambiguity, long/empty inputs, unsupported commitments, multiple issues, spam, prompt injection, and human escalation.
+
+Run the full regression and QA suite:
+
+```powershell
+python -m pytest -v
+```
+
+Or use the PowerShell runner, which saves verbose output to the Git-ignored `output` directory:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run_block05_qa.ps1
+```
+
+The automated QA suite uses a deterministic mocked Anthropic adapter and an isolated in-memory SQLite database. It does not consume API credits or modify the local project database. The latest development workspace run completed **67 tests successfully**. See `docs/BLOCK_05_TEST_REPORT.md` and `docs/BLOCK_05_EVIDENCE.md` for the case matrix, failure coverage, known limitations, and evidence notes.
 
 ## Remaining milestones
 
 | Block | Outcome |
 |---|---|
 | 04 | Responsive live dashboard (implemented; candidate browser screenshot/recording to be captured) |
-| 05 | 15+ scenario QA report and API/database failure tests |
+| 05 | 16-scenario QA matrix, invalid-input and API/database failure tests (67 automated tests passing) |
 | 06 | Final code cleanup, README, setup and limitations |
 | 07 | Complete application demonstration and final submission |
