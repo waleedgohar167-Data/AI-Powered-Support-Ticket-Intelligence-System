@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$baseUrl = "http://127.0.0.1:8003"
+$baseUrl = "http://127.0.0.1:8000"
 $cases = @(
     @{ name = "billing_duplicate_charge"; message = "I was charged twice for my subscription. Please review this billing issue." },
     @{ name = "technical_app_crash"; message = "The mobile application closes every time I open the settings screen." },

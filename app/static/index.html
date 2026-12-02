@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b2e">
+  <meta name="description" content="AI-powered support ticket intelligence dashboard">
+  <title>Support Intelligence | Dashboard</title>
+  <link rel="stylesheet" href="/static/dashboard.css">
+  <script src="/static/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="/" aria-label="Support Intelligence dashboard home">
+        <span class="brand-mark">S</span>
+        <span class="brand-copy"><strong>signaldesk</strong><small>SUPPORT INTELLIGENCE</small></span>
+      </a>
+
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="main-nav">
+        <a class="nav-link active" href="/" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"></rect><rect x="14" y="3" width="7" height="5" rx="2"></rect><rect x="14" y="11" width="7" height="10" rx="2"></rect><rect x="3" y="14" width="8" height="7" rx="2"></rect></svg>
+          <span>Overview</span>
+        </a>
+        <a class="nav-link" href="#ticket-workspace" id="ticketsNavLink">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v3a3 3 0 0 0 0 6v3a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18v-3a3 3 0 0 0 0-6V6A1.5 1.5 0 0 1 5 4.5Z"></path><path d="M9 8h6M9 12h6M9 16h3"></path></svg>
+          <span>Tickets</span>
+          <span class="nav-count" id="navTicketCount">0</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-system">
+        <span class="system-dot" id="sidebarSystemDot"></span>
+        <div><strong id="sidebarSystemText">Checking services</strong><small>API & database</small></div>
+      </div>
+      <div class="profile-row">
+        <div class="avatar">WK</div>
+        <div class="profile-copy"><strong>Workspace</strong><small>Local environment</small></div>
+        <span class="profile-menu" aria-hidden="true">•••</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>Workspace</span><span class="crumb-slash">/</span><strong>Overview</strong></div>
+        <div class="topbar-right">
+          <span class="environment-pill"><span class="environment-dot"></span> DEVELOPMENT</span>
+          <span class="topbar-date" id="currentDate"></span>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow">SUPPORT OPERATIONS</div>
+          <h1>Ticket intelligence</h1>
+          <p class="page-subtitle">A live view of customer issues, AI analysis and cases that need a human touch.</p>
+        </div>
+        <div class="heading-actions">
+          <button class="button button-secondary" id="refreshButton" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"></path><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"></path></svg>
+            Refresh
+          </button>
+          <button class="button button-primary" id="newTicketButton" type="button">
+            <span class="plus-symbol">+</span> New ticket
+          </button>
+        </div>
+      </section>
+
+      <div class="alert-banner hidden" id="errorBanner" role="alert">
+        <span class="alert-icon">!</span><span id="errorMessage">Unable to load dashboard data.</span>
+        <button type="button" class="alert-close" id="dismissError" aria-label="Dismiss error">×</button>
+      </div>
+
+      <section class="metrics-grid" aria-label="Ticket statistics">
+        <article class="metric-card metric-card-primary">
+          <div class="metric-top"><span class="metric-label">Total tickets</span><span class="metric-icon icon-violet">▤</span></div>
+          <div class="metric-value" id="totalTickets">—</div>
+          <div class="metric-foot"><span class="metric-note" id="ticketCoverage">Loading records</span><span class="metric-trend neutral">ALL TIME</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">AI analyzed</span><span class="metric-icon icon-mint">✳</span></div>
+          <div class="metric-value" id="analyzedTickets">—</div>
+          <div class="metric-foot"><span class="metric-note">In latest loaded records</span><span class="metric-trend positive" id="analysisRate">—</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">High priority</span><span class="metric-icon icon-amber">↑</span></div>
+          <div class="metric-value" id="highPriorityTickets">—</div>
+          <div class="metric-foot"><span class="metric-note">High/Critical in loaded records</span><span class="metric-trend warning">ATTENTION</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">Needs review</span><span class="metric-icon icon-rose">◎</span></div>
+          <div class="metric-value" id="reviewTickets">—</div>
+          <div class="metric-foot"><span class="metric-note">In latest loaded records</span><span class="metric-trend danger">ACTION</span></div>
+        </article>
+      </section>
+
+      <section class="insights-grid" aria-label="Ticket breakdowns">
+        <article class="panel category-panel">
+          <div class="panel-heading">
+            <div><h2>Category breakdown</h2><p>Distribution across analyzed tickets</p></div>
+            <span class="panel-kicker">BY CATEGORY</span>
+          </div>
+          <div id="categoryBreakdown" class="category-breakdown"><div class="loading-line"></div><div class="loading-line short"></div></div>
+          <div class="panel-footnote" id="categoryCoverage">Waiting for ticket data</div>
+        </article>
+        <article class="panel priority-panel">
+          <div class="panel-heading">
+            <div><h2>Priority overview</h2><p>Operational workload by urgency</p></div>
+            <span class="panel-kicker">BY PRIORITY</span>
+          </div>
+          <div class="priority-overview" id="priorityOverview">
+            <div class="priority-total"><strong id="priorityTotal">—</strong><span>classified tickets</span></div>
+            <div class="priority-legend" id="priorityLegend"></div>
+          </div>
+          <div class="priority-stack" id="priorityStack" aria-label="Priority distribution"></div>
+        </article>
+      </section>
+
+      <section class="workspace-grid" id="ticket-workspace">
+        <article class="panel ticket-panel">
+          <div class="panel-heading ticket-heading">
+            <div><h2>Recent tickets</h2><p>Customer requests connected to your live database</p></div>
+            <span class="live-label"><span class="live-dot"></span> LIVE DATA</span>
+          </div>
+          <div class="filters-row">
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+              <input id="ticketSearch" type="search" placeholder="Search messages or ticket IDs" autocomplete="off">
+            </label>
+            <select id="categoryFilter" aria-label="Filter by category">
+              <option value="">All categories</option>
+              <option>Billing</option><option>Technical Support</option><option>Account</option><option>General Inquiry</option><option>Other</option>
+            </select>
+            <select id="priorityFilter" aria-label="Filter by priority">
+              <option value="">All priorities</option>
+              <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+            </select>
+            <select id="reviewFilter" aria-label="Filter by review status">
+              <option value="">All review states</option>
+              <option value="true">Needs review</option>
+              <option value="false">No review needed</option>
+            </select>
+          </div>
+          <div class="ticket-table-wrap">
+            <table class="ticket-table">
+              <thead><tr><th>Ticket</th><th>Category</th><th>Priority</th><th>Review</th><th>Created</th></tr></thead>
+              <tbody id="ticketTableBody"><tr><td colspan="5" class="table-message">Loading live tickets…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="table-footer"><span id="tableSummary">Loading tickets</span><button class="text-button" id="clearFiltersButton" type="button">Clear filters</button></div>
+        </article>
+
+        <aside class="panel detail-panel" aria-label="Selected ticket details" aria-live="polite">
+          <div class="detail-heading"><div><span class="panel-kicker">TICKET INSPECTOR</span><h2>Ticket details</h2></div><span class="detail-spark">✳</span></div>
+          <div id="ticketDetail" class="detail-empty">
+            <div class="empty-art"><span>▤</span><i></i><b></b></div>
+            <strong>Select a ticket</strong>
+            <p>Choose a ticket from the list to inspect its message, AI assessment and response draft.</p>
+          </div>
+          <div id="ticketDetailContent" class="detail-content hidden">
+            <div class="detail-id-row"><span id="detailTicketId">TICKET #—</span><span id="detailStatus" class="status-pill">—</span></div>
+            <div class="detail-tags" id="detailTags"></div>
+            <div class="detail-section"><div class="detail-label">CUSTOMER MESSAGE</div><p class="customer-message" id="detailMessage"></p></div>
+            <div class="detail-section"><div class="detail-label">AI INTENT</div><p class="intent-text" id="detailIntent">—</p></div>
+            <div class="detail-section review-callout hidden" id="reviewCallout"><span class="review-callout-icon">!</span><div><strong>Human review required</strong><p id="detailReviewReason"></p></div></div>
+            <div class="detail-section"><div class="draft-heading"><div class="detail-label">RESPONSE DRAFT</div><button class="copy-button" id="copyDraftButton" type="button" disabled>Copy draft</button></div><p class="response-draft" id="detailDraft"></p></div>
+            <div class="detail-meta"><span id="detailProvider">AI provider: —</span><span id="detailCreated">—</span></div>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="page-footer"><span>Signaldesk Support Intelligence</span><span id="lastUpdated">Not yet synchronized</span><span>Powered by FastAPI · Anthropic · SQLite</span></footer>
+    </main>
+  </div>
+
+  <dialog class="ticket-dialog" id="newTicketDialog">
+    <form id="newTicketForm" method="dialog">
+      <div class="dialog-heading"><div><span class="eyebrow">CUSTOMER INTAKE</span><h2>Create a support ticket</h2><p>The message will be sent to the live analysis API.</p></div><button class="dialog-close" id="closeDialogButton" type="button" aria-label="Close dialog">×</button></div>
+      <label class="dialog-label" for="newTicketMessage">Customer message</label>
+      <textarea id="newTicketMessage" name="message" rows="6" minlength="1" maxlength="10000" placeholder="Describe the customer's issue…" required></textarea>
+      <div class="dialog-hint">Do not include passwords, full payment card numbers or one-time codes.</div>
+      <div class="dialog-error hidden" id="dialogError" role="alert"></div>
+      <div class="dialog-actions"><button class="button button-secondary" id="cancelTicketButton" type="button">Cancel</button><button class="button button-primary" id="submitTicketButton" type="submit">Analyze ticket</button></div>
+      <p class="dialog-cost-note">This action calls the configured AI provider and may use API credits.</p>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -49,3 +49,15 @@ AI-Powered-Support-Ticket-Intelligence-System/
 ```
 
 The separation keeps HTTP routing, validation, AI-provider communication, safety controls and persistence independently testable. Block 04 will add the live dashboard assets.
+
+## Block 04 additions
+
+```text
+app/static/
+├── index.html          # Dashboard application shell and ticket-intake dialog
+├── dashboard.css       # Responsive dashboard layout and visual states
+└── dashboard.js        # Same-origin API integration, rendering, search and filters
+
+tests/test_dashboard.py # Dashboard route, static assets and API wiring checks
+docs/BLOCK_04_EVIDENCE.md # Frontend integration and verification evidence
+```

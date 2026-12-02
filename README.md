@@ -1,6 +1,6 @@
 # AI-Powered Support Ticket Intelligence System
 
-**Project 01 | Block 03: AI Integration & Intelligence Layer**
+**Project 01 | Blocks 01–04: Planning, Backend, AI Intelligence & Dashboard**
 
 A support-ticket intelligence application that accepts customer messages through an API, classifies category/priority/sentiment/intent, drafts a professional customer response, stores the result, and flags cases that need human review.
 
@@ -30,6 +30,13 @@ A support-ticket intelligence application that accepts customer messages through
 
 The response is a draft only. The system does not automatically send customer messages, issue refunds, change accounts, or claim that an action was completed.
 
+### Block 04 — Frontend and system integration
+- Responsive operations dashboard served directly by FastAPI.
+- Live API-backed statistics, category distribution and priority overview.
+- Search and category, priority and human-review filters for recent tickets.
+- Ticket inspector with customer message, sentiment, AI intent, review reason, response draft and provider metadata.
+- Ticket creation through the actual AI-backed intake endpoint; response drafts can be copied but are never sent automatically.
+
 ## Technology stack
 
 | Layer | Technology |
@@ -39,7 +46,7 @@ The response is a draft only. The system does not automatically send customer me
 | Database | SQLite + SQLAlchemy |
 | AI | Anthropic Messages API |
 | Testing | pytest + FastAPI TestClient |
-| Frontend | HTML, CSS, JavaScript (Block 04) |
+| Frontend | HTML, CSS, JavaScript served by FastAPI |
 
 ## Project structure
 
@@ -92,15 +99,24 @@ python -m pytest -v
 
 Provider-mocked tests verify the structured pipeline and safeguards without consuming API credits. Once the local API key is configured and authorized, run `powershell -ExecutionPolicy Bypass -File .\scripts\run_block03_live_tests.ps1` for five real Anthropic-backed synthetic test cases. See `docs/BLOCK_03_EVIDENCE.md`.
 
-## Run the API
+## Block 04 — Live dashboard
+
+Block 04 adds a responsive same-origin dashboard served by FastAPI. It reads live records from `GET /tickets?skip=0&limit=100`, checks service health through `GET /health`, and submits new customer messages through `POST /tickets/analyze`. The dashboard shows total tickets, completed analyses, high/critical tickets, human-review count, category distribution, priority distribution, searchable/filterable tickets, and a ticket inspector with the customer message, AI intent, review reason, sentiment, provider/model, and response draft.
+
+The dashboard uses vanilla HTML, CSS and JavaScript; it requires no separate frontend build process, Node.js installation, CORS configuration, or external CDN. API-provided strings are inserted through DOM `textContent` rather than HTML interpolation. Creating a ticket sends a live analysis request to the configured AI provider and may consume API credits.
+
+### Run the API and dashboard
 
 ```powershell
 uvicorn app.main:app --reload
 ```
 
+- Dashboard: `http://127.0.0.1:8000/`
 - Swagger UI: `http://127.0.0.1:8000/docs`
 - Health check: `http://127.0.0.1:8000/health`
 - Tickets: `http://127.0.0.1:8000/tickets`
+
+If port 8000 is already occupied, start the application with `python -m uvicorn app.main:app --host 127.0.0.1 --port 8001` and open `http://127.0.0.1:8001/`.
 
 ## API endpoint summary
 
@@ -110,6 +126,8 @@ uvicorn app.main:app --reload
 | GET | `/tickets` | List tickets with pagination and filters |
 | GET | `/tickets/{id}` | Retrieve one ticket |
 | GET | `/health` | Check API and database health |
+| GET | `/` | Serve the live dashboard |
+| GET | `/static/{asset}` | Serve dashboard CSS and JavaScript |
 
 If Anthropic is unavailable or the structured output fails validation, the ticket is still saved and returned with `analysis_status=failed` and human review required. This avoids losing customer tickets and does not invent an AI result.
 
@@ -121,13 +139,14 @@ If Anthropic is unavailable or the structured output fails validation, the ticke
 - `docs/BLOCK_02_EVIDENCE.md`
 - `docs/BLOCK_03_EVIDENCE.md`
 - `docs/STRUCTURED_OUTPUT_EXAMPLES.md`
+- `docs/BLOCK_04_EVIDENCE.md`
 - `docs/ANTHROPIC_CONFIGURATION.md`
 
 ## Remaining milestones
 
 | Block | Outcome |
 |---|---|
-| 04 | Functional dashboard connected to live backend APIs |
+| 04 | Responsive live dashboard (implemented; candidate browser screenshot/recording to be captured) |
 | 05 | 15+ scenario QA report and API/database failure tests |
 | 06 | Final code cleanup, README, setup and limitations |
 | 07 | Complete application demonstration and final submission |

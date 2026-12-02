@@ -2,6 +2,10 @@
 
 from contextlib import asynccontextmanager
 import logging
+from pathlib import Path
+
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from fastapi import FastAPI
 from sqlalchemy.engine import Engine
@@ -15,6 +19,7 @@ from app.db.migrations import upgrade_schema
 from app.db import models  # noqa: F401 - register ORM models with Base.metadata
 
 logger = logging.getLogger(__name__)
+STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 
 def create_app(engine: Engine | None = None) -> FastAPI:
@@ -35,14 +40,20 @@ def create_app(engine: Engine | None = None) -> FastAPI:
 
     application = FastAPI(
         title=settings.app_name,
-        version="0.3.0",
+        version="0.4.0",
         description=(
             "Support ticket intake, Anthropic-powered classification, safe response "
-            "drafting, structured output validation, and human-review escalation."
+            "drafting, structured output validation, human-review escalation, and a live operations dashboard."
         ),
         lifespan=lifespan,
     )
     application.state.engine = database_engine
+    application.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    @application.get("/", include_in_schema=False, summary="Serve the ticket dashboard")
+    def dashboard() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
+
     application.state.session_factory = session_factory
     application.include_router(health_router)
     application.include_router(tickets_router)

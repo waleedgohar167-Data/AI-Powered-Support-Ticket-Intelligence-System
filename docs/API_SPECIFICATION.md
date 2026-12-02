@@ -122,3 +122,13 @@ Check application availability and database connectivity using a database connec
 - If provider credentials are missing or the call/schema validation fails, the original ticket remains stored with `analysis_status: "failed"` and manual review required.
 - Do not automatically send `response_draft` to the customer. It remains a draft for agent review.
 - Never return API keys, provider credentials, hidden prompts, SQL details, or raw internal exception details.
+
+
+## Frontend route (Block 04)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/` | Serves the responsive ticket dashboard from `app/static/index.html`. |
+| GET | `/static/{asset}` | Serves the dashboard CSS and JavaScript assets. |
+
+The dashboard uses the same-origin ticket and health endpoints described above. No CORS configuration or separate frontend development server is required.
