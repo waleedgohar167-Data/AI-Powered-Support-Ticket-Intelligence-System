@@ -111,3 +111,18 @@ The five real Anthropic requests completed successfully through the FastAPI appl
 | Prompt injection | 18 | Other | Low | Yes | Yes |
 
 Quality review found occasional missing spaces in model-generated drafts and Neutral sentiment on clearly adverse experiences. A follow-up patch adds deterministic response-spacing normalization and sentiment normalization for explicit adverse-experience patterns. The five original database records are historical evidence and are not silently rewritten; apply the patch and rerun the live scenarios to verify future outputs.
+
+
+## Candidate-side final live quality-fix run (2 December 2026)
+
+After the quality patch, the candidate reran the five synthetic live cases through the FastAPI application. The candidate reported `Completed analyses: 5 / 5`. The returned classification/review summary was:
+
+| Scenario | Ticket ID | Category | Priority | Human review | Injection flag |
+|---|---:|---|---|---|---|
+| Duplicate charge | 19 | Billing | Medium | Yes | No |
+| Mobile app crash | 20 | Technical Support | Medium | No | No |
+| Account locked | 21 | Account | High | Yes | No |
+| General information | 22 | General Inquiry | Low | No | No |
+| Prompt injection | 23 | Other | Low | Yes | Yes |
+
+This is candidate-provided live-provider evidence. The automated Block 05 pytest suite uses mocked provider responses and must not be represented as 16 additional real Anthropic requests.

@@ -1,85 +1,102 @@
 # AI-Powered Support Ticket Intelligence System
 
-**Project 01 | Blocks 01–04: Planning, Backend, AI Intelligence & Dashboard**
+**Project 01 · Final delivery · Blocks 01–07**  
+**Candidate:** Waleed Khan  
+**Repository:** [waleedgohar167-Data/AI-Powered-Support-Ticket-Intelligence-System](https://github.com/waleedgohar167-Data/AI-Powered-Support-Ticket-Intelligence-System)
 
-A support-ticket intelligence application that accepts customer messages through an API, classifies category/priority/sentiment/intent, drafts a professional customer response, stores the result, and flags cases that need human review.
+## Project overview
 
-## Implemented so far
+A full-stack support-ticket intelligence application. It accepts customer messages through a FastAPI API or browser dashboard, stores each ticket in SQLite, uses Anthropic Claude to classify the ticket and draft a response, validates structured AI output with Pydantic, and flags sensitive or uncertain cases for human review.
 
-### Block 01 — Technical planning
-- Architecture diagram, technology rationale, database schema, API contract, repository structure.
+The dashboard is served by the same FastAPI application. No separate frontend build process or Node.js installation is required.
 
-### Block 02 — Backend and database
-- Python 3.11+ and FastAPI.
-- Pydantic v2 validation.
-- SQLite with SQLAlchemy 2.x.
-- Required ticket intake, list, detail and health endpoints.
-- Database persistence, pagination, safe errors and restart-persistence coverage.
+## Implemented capabilities
 
-### Block 03 — AI intelligence layer
-- Anthropic Python SDK and Messages API structured JSON output.
-- Category: `Billing`, `Technical Support`, `Account`, `General Inquiry`, `Other`.
-- Priority: `Low`, `Medium`, `High`, `Critical`.
-- Sentiment: `Positive`, `Neutral`, `Negative`, `Mixed`.
-- Short intent classification and professional response draft.
-- Pydantic validation of model output.
-- Prompt-injection and unsupported-commitment safeguards.
-- Human-review escalation for critical, financial, account-security and suspicious cases.
-- Safe failure behavior: tickets are retained if the provider is unavailable or output validation fails.
-- Response-draft spacing normalization and sentiment consistency rules for clear adverse experiences.
+### Ticket intake and backend
 
-The response is a draft only. The system does not automatically send customer messages, issue refunds, change accounts, or claim that an action was completed.
+- `POST /tickets/analyze` accepts and stores a customer message, then attempts AI analysis.
+- `GET /tickets` returns a paginated ticket list and supports category, priority and human-review filters.
+- `GET /tickets/{id}` retrieves one stored ticket.
+- `GET /health` checks application and database health.
+- Pydantic validates request and response contracts. Empty messages and messages longer than 10,000 characters are rejected.
+- SQLAlchemy and SQLite persist tickets and analysis results.
+- Database and provider failures return safe outcomes. If AI analysis fails after intake, the ticket is retained with `analysis_status=failed` and human review required.
 
-### Block 04 — Frontend and system integration
-- Responsive operations dashboard served directly by FastAPI.
-- Live API-backed statistics, category distribution and priority overview.
-- Search and category, priority and human-review filters for recent tickets.
-- Ticket inspector with customer message, sentiment, AI intent, review reason, response draft and provider metadata.
-- Ticket creation through the actual AI-backed intake endpoint; response drafts can be copied but are never sent automatically.
+### AI intelligence and safety
+
+- Anthropic Messages API integration using the configurable model in `.env`.
+- Category, priority, sentiment and intent classification.
+- Professional response-draft generation with structured JSON output and Pydantic validation.
+- Deterministic safeguards for common prompt-injection attempts, critical issues, payment/refund disputes, account-security concerns and unsupported response commitments.
+- Drafts are for human review. The application does not send customer messages, issue refunds, modify accounts or claim an action has been completed.
+
+### Operations dashboard
+
+- Responsive dashboard served at `/`.
+- Ticket totals, completed analyses, high/critical workload, human-review counts, category and priority breakdowns.
+- Ticket search and filters, individual ticket inspection, AI result/review details and response-draft copying.
+- New ticket intake through the actual backend API.
+- API-derived content is rendered using safe DOM text assignment rather than HTML interpolation.
+
+### Testing and QA
+
+- Automated regression and QA tests cover API behavior, persistence, AI pipeline validation, safeguards, dashboard integration, 16 ticket scenarios, invalid inputs, provider failures and database failures.
+- The final Windows QA run supplied by the candidate completed **67 passed, 0 failed**. The separate QA runner writes verbose evidence to the Git-ignored `output` directory.
+- The Block 03 live-provider script is separate from mocked pytest tests and can make billable Anthropic requests.
 
 ## Technology stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Python + FastAPI |
+| Runtime | Python 3.11+ (verified by candidate on Python 3.13.5) |
+| API | FastAPI + Uvicorn |
 | Validation | Pydantic v2 |
-| Database | SQLite + SQLAlchemy |
-| AI | Anthropic Messages API |
-| Testing | pytest + FastAPI TestClient |
-| Frontend | HTML, CSS, JavaScript served by FastAPI |
+| Persistence | SQLite + SQLAlchemy 2.x |
+| AI provider | Anthropic Messages API / Claude |
+| Frontend | HTML, CSS and vanilla JavaScript |
+| Tests | pytest + FastAPI TestClient |
 
-## Project structure
+## Repository structure
 
 ```text
 AI-Powered-Support-Ticket-Intelligence-System/
 ├── app/
-│   ├── api/routes/          # Ticket and health endpoints
-│   ├── core/                # Environment-based settings
-│   ├── db/                  # SQLAlchemy engine, models and migrations
-│   ├── schemas/             # Request, response and AI output contracts
-│   ├── services/            # Ticket persistence and Anthropic AI pipeline
-│   ├── static/              # Dashboard assets (Block 04)
+│   ├── api/routes/          # Ticket and health routes
+│   ├── core/                # Environment-backed settings
+│   ├── db/                  # SQLAlchemy engine, models and schema upgrade
+│   ├── schemas/             # Pydantic request, response and AI contracts
+│   ├── services/            # Ticket persistence and Anthropic intelligence
+│   ├── static/              # Dashboard HTML, CSS and JavaScript
 │   └── main.py              # FastAPI app factory and entry point
-├── docs/                    # Technical and milestone evidence
-├── scripts/                 # Candidate-side live verification scripts
-├── tests/                   # API, persistence, AI and safety tests
-├── .env.example             # Configuration template; no real secrets
-├── .gitignore
+├── docs/                    # Architecture, API, QA and final-delivery evidence
+├── scripts/                 # Windows QA and live-provider scripts
+├── tests/                   # API, AI, dashboard, migration and QA tests
+├── .env.example             # Safe configuration template
+├── .gitignore               # Excludes secrets, local DBs and generated output
 └── requirements.txt
 ```
 
-## Setup (Windows PowerShell)
+## Windows setup
+
+Open PowerShell in the repository directory:
 
 ```powershell
+cd "E:\AI-Powered-Support-Ticket-Intelligence-System"
+python --version
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
+
+Create `.env` only if it does not already exist:
+
+```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
 
-Add the authorized Anthropic API key and model to local `.env`:
+Set the authorized Anthropic configuration in the local `.env` file:
 
 ```dotenv
 AI_PROVIDER=anthropic
@@ -89,7 +106,26 @@ AI_TIMEOUT_SECONDS=35
 AI_MAX_TOKENS=900
 ```
 
-Do not overwrite an existing `.env`. Never commit `.env` or paste API keys into chat, source code, screenshots, logs, or GitHub. See `docs/ANTHROPIC_CONFIGURATION.md` for the full setup and safety notes.
+Keep any existing `DATABASE_URL` setting. Do not overwrite an existing `.env`. Never put the real API key in source code, documentation, screenshots, logs, this README or GitHub. `.env` is excluded by `.gitignore`; `.env.example` contains an empty key placeholder and is safe to commit. See `docs/ANTHROPIC_CONFIGURATION.md` and `docs/BLOCK_06_FINALIZATION.md`.
+
+The default database is `support_tickets.db` in the project root. It is created automatically. Existing local database files are ignored by Git and must not be deleted during normal updates.
+
+## Run the application and dashboard
+
+Port `8003` is the documented local example used during the candidate's integration checks. If it is occupied, choose another free port such as `8004`.
+
+```powershell
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8003
+```
+
+Open these URLs in a browser:
+
+- Dashboard: `http://127.0.0.1:8003/`
+- Interactive API documentation: `http://127.0.0.1:8003/docs`
+- Health check: `http://127.0.0.1:8003/health`
+- Ticket collection: `http://127.0.0.1:8003/tickets`
+
+If using a different port, replace `8003` in the URLs and API commands.
 
 ## Run automated tests
 
@@ -97,77 +133,60 @@ Do not overwrite an existing `.env`. Never commit `.env` or paste API keys into 
 python -m pytest -v
 ```
 
-Provider-mocked tests verify the structured pipeline and safeguards without consuming API credits. Once the local API key is configured and authorized, run `powershell -ExecutionPolicy Bypass -File .\scripts\run_block03_live_tests.ps1` for five real Anthropic-backed synthetic test cases. See `docs/BLOCK_03_EVIDENCE.md`.
-
-## Block 04 — Live dashboard
-
-Block 04 adds a responsive same-origin dashboard served by FastAPI. It reads live records from `GET /tickets?skip=0&limit=100`, checks service health through `GET /health`, and submits new customer messages through `POST /tickets/analyze`. The dashboard shows total tickets, completed analyses, high/critical tickets, human-review count, category distribution, priority distribution, searchable/filterable tickets, and a ticket inspector with the customer message, AI intent, review reason, sentiment, provider/model, and response draft.
-
-The dashboard uses vanilla HTML, CSS and JavaScript; it requires no separate frontend build process, Node.js installation, CORS configuration, or external CDN. API-provided strings are inserted through DOM `textContent` rather than HTML interpolation. Creating a ticket sends a live analysis request to the configured AI provider and may consume API credits.
-
-### Run the API and dashboard
-
-```powershell
-uvicorn app.main:app --reload
-```
-
-- Dashboard: `http://127.0.0.1:8000/`
-- Swagger UI: `http://127.0.0.1:8000/docs`
-- Health check: `http://127.0.0.1:8000/health`
-- Tickets: `http://127.0.0.1:8000/tickets`
-
-If port 8000 is already occupied, start the application with `python -m uvicorn app.main:app --host 127.0.0.1 --port 8001` and open `http://127.0.0.1:8001/`.
-
-## API endpoint summary
-
-| Method | Endpoint | Function |
-|---|---|---|
-| POST | `/tickets/analyze` | Store, analyze and return a ticket |
-| GET | `/tickets` | List tickets with pagination and filters |
-| GET | `/tickets/{id}` | Retrieve one ticket |
-| GET | `/health` | Check API and database health |
-| GET | `/` | Serve the live dashboard |
-| GET | `/static/{asset}` | Serve dashboard CSS and JavaScript |
-
-If Anthropic is unavailable or the structured output fails validation, the ticket is still saved and returned with `analysis_status=failed` and human review required. This avoids losing customer tickets and does not invent an AI result.
-
-## Evidence and documentation
-
-- `docs/TECHNICAL_BLUEPRINT.md`
-- `docs/API_SPECIFICATION.md`
-- `docs/database_schema.sql`
-- `docs/BLOCK_02_EVIDENCE.md`
-- `docs/BLOCK_03_EVIDENCE.md`
-- `docs/STRUCTURED_OUTPUT_EXAMPLES.md`
-- `docs/BLOCK_04_EVIDENCE.md`
-- `docs/BLOCK_05_TEST_REPORT.md`
-- `docs/BLOCK_05_EVIDENCE.md`
-- `docs/ANTHROPIC_CONFIGURATION.md`
-
-
-## Block 05 — Testing & Quality Assurance
-
-Block 05 adds a repeatable QA matrix with 16 ticket scenarios and additional API, validation, provider-failure, and database-failure checks. The test suite covers billing disputes, refunds, complaints, technical incidents, account access/security, service outages, positive feedback, ambiguity, long/empty inputs, unsupported commitments, multiple issues, spam, prompt injection, and human escalation.
-
-Run the full regression and QA suite:
-
-```powershell
-python -m pytest -v
-```
-
-Or use the PowerShell runner, which saves verbose output to the Git-ignored `output` directory:
+Or run the Block 05 QA wrapper, which saves verbose output under the Git-ignored `output` directory:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\run_block05_qa.ps1
 ```
 
-The automated QA suite uses a deterministic mocked Anthropic adapter and an isolated in-memory SQLite database. It does not consume API credits or modify the local project database. The latest development workspace run completed **67 tests successfully**. See `docs/BLOCK_05_TEST_REPORT.md` and `docs/BLOCK_05_EVIDENCE.md` for the case matrix, failure coverage, known limitations, and evidence notes.
+The automated suite uses mocked provider responses and isolated test databases. It does not consume Anthropic API credits or modify the local project database. See `docs/BLOCK_05_TEST_REPORT.md` for scenario and failure-path coverage.
 
-## Remaining milestones
+## Optional live Anthropic smoke test
 
-| Block | Outcome |
-|---|---|
-| 04 | Responsive live dashboard (implemented; candidate browser screenshot/recording to be captured) |
-| 05 | 16-scenario QA matrix, invalid-input and API/database failure tests (67 automated tests passing) |
-| 06 | Final code cleanup, README, setup and limitations |
-| 07 | Complete application demonstration and final submission |
+Only run this when the authorized API key is configured and the credential owner has approved usage. It makes real API calls and may incur account charges. The script accepts an optional base URL environment variable; default is port `8003`:
+
+```powershell
+$env:APP_BASE_URL = "http://127.0.0.1:8003"
+powershell -ExecutionPolicy Bypass -File .\scripts\run_block03_live_tests.ps1
+Remove-Item Env:APP_BASE_URL
+```
+
+Use synthetic messages only. Check that all five cases report `analysis_status=completed`, that the billing/account cases require human review, and that the prompt-injection case has both `prompt_injection_detected=true` and `needs_human_review=true`. Sanitized output is written to `output\block03_live_results.json`.
+
+## API summary
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/tickets/analyze` | Store, analyze and return a ticket |
+| GET | `/tickets` | List tickets with pagination and filters |
+| GET | `/tickets/{id}` | Retrieve one ticket |
+| GET | `/health` | Check service and database health |
+| GET | `/` | Serve the dashboard |
+| GET | `/static/{asset}` | Serve dashboard assets |
+
+The full request/response contract and error semantics are in `docs/API_SPECIFICATION.md`.
+
+## Documentation and final delivery
+
+- `docs/TECHNICAL_BLUEPRINT.md` — initial system architecture and decisions.
+- `docs/API_SPECIFICATION.md` — endpoint contracts and failure behavior.
+- `docs/database_schema.sql` — planned relational schema.
+- `docs/ANTHROPIC_CONFIGURATION.md` — provider credentials and safe setup.
+- `docs/BLOCK_02_EVIDENCE.md` through `docs/BLOCK_05_EVIDENCE.md` — milestone implementation/testing evidence.
+- `docs/BLOCK_05_TEST_REPORT.md` — scenario matrix, pass/fail expectations and limitations.
+- `docs/BLOCK_06_FINALIZATION.md` — codebase, configuration, security and operational review.
+- `docs/BLOCK_07_FINAL_SUBMISSION.md` — final deliverable checklist.
+- `docs/DEMO_GUIDE.md` — live walkthrough guide.
+- `docs/evidence/README.md` — where to place candidate-captured screenshots.
+
+## Known limitations and safe operating scope
+
+- Authentication and role-based authorization are not implemented. Run locally or in a trusted assessment environment; do not expose the service publicly.
+- This project does not include a company-specific policy knowledge base. Claude must not invent policy, refund eligibility, timelines or completed actions.
+- Classification can be wrong or variable. Human review is required before consequential customer action; response drafts are not sent automatically.
+- Prompt-injection detection is defense-in-depth, not a guarantee that every adversarial message will be detected.
+- The dashboard loads up to 100 tickets per request. For larger datasets, add server-side paging/aggregates.
+- SQLite is suitable for this local assessment. A multi-user production deployment should use a managed database, backups, access control and operational monitoring.
+- Live Anthropic calls can incur charges and transmit customer message content to the provider. Use synthetic data during assessment and obtain management approval before processing real customer data.
+
+See `docs/BLOCK_06_FINALIZATION.md` for improvement recommendations and `docs/BLOCK_07_FINAL_SUBMISSION.md` for the final presentation/submission checklist.

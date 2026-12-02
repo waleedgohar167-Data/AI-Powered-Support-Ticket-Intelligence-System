@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$baseUrl = "http://127.0.0.1:8000"
+$baseUrl = if ([string]::IsNullOrWhiteSpace($env:APP_BASE_URL)) { "http://127.0.0.1:8003" } else { $env:APP_BASE_URL.TrimEnd("/") }
 $cases = @(
     @{ name = "billing_duplicate_charge"; message = "I was charged twice for my subscription. Please review this billing issue." },
     @{ name = "technical_app_crash"; message = "The mobile application closes every time I open the settings screen." },

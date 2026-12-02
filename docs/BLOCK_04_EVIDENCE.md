@@ -38,10 +38,10 @@ Activate the existing virtual environment and start FastAPI:
 ```powershell
 cd "E:\AI-Powered-Support-Ticket-Intelligence-System"
 .\.venv\Scripts\Activate.ps1
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8003
 ```
 
-Open the dashboard at `http://127.0.0.1:8001/`. The same application serves the API and frontend. The existing API documentation remains at `http://127.0.0.1:8001/docs`.
+Open the dashboard at `http://127.0.0.1:8003/`. The same application serves the API and frontend. The existing API documentation remains at `http://127.0.0.1:8003/docs`.
 
 For a concise demonstration:
 
@@ -71,3 +71,8 @@ Development workspace result after Block 04 integration: **41 passed**. This inc
 - Authentication and role-based access are not implemented in this milestone; run the application in a trusted local/development environment only.
 - Response drafts are displayed and can be copied; the dashboard does not send customer messages.
 - A new-ticket submission invokes live AI analysis and can incur Anthropic API usage charges.
+
+
+## Candidate-side browser verification (2 December 2026)
+
+The candidate confirmed that the dashboard opened successfully in the local browser after resolving a stale/occupied port issue. The route was separately verified with FastAPI TestClient (`200 OK`, `text/html; charset=utf-8`, dashboard HTML present). The final browser session used a fresh local server process on port 8004. A screenshot still needs to be captured by the candidate and saved under `docs/evidence/` before the final evidence package is considered complete.

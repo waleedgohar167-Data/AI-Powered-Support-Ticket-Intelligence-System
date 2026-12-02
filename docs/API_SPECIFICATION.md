@@ -1,6 +1,6 @@
 # API Specification
 
-Base URL for local development: `http://127.0.0.1:8000`
+Base URL for local development: `http://127.0.0.1:8003` (choose another free local port if 8003 is occupied).
 
 The API uses JSON request and response bodies. The paths and core request contract follow the project assignment. Block 03 now runs Anthropic classification and response drafting during ticket intake, validates the structured result, applies safety checks, and persists the outcome.
 
