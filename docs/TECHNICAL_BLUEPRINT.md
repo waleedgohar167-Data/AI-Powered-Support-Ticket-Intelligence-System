@@ -64,19 +64,20 @@ flowchart TD
 
 ## 5. Database design
 
-One primary `tickets` table is sufficient for the required scope. Each successful analysis is stored as one record. The integer primary key is used by `GET /tickets/{id}`; a separate UUID reference is suitable for display and external references.
+One primary `tickets` table is sufficient for the required scope. Each accepted ticket is stored as one record. In Block 02, new records begin with `analysis_status = pending`, and AI-derived fields remain nullable until Block 03 validates and persists an analysis. The integer primary key is used by `GET /tickets/{id}`; a separate UUID reference is suitable for display and external references.
 
 | Field | Type | Rules / purpose |
 |---|---|---|
 | `id` | INTEGER | Primary key, auto-increment |
 | `ticket_ref` | VARCHAR(36) | Unique UUID reference |
 | `message` | TEXT | Original customer message, required |
-| `category` | VARCHAR(40) | Required controlled category |
-| `priority` | VARCHAR(20) | Required controlled priority |
-| `sentiment` | VARCHAR(20) | Required controlled sentiment |
-| `intent` | VARCHAR(120) | Short description of what the customer wants |
-| `response_draft` | TEXT | Generated response; draft only, not auto-sent |
-| `needs_human_review` | BOOLEAN | Required review flag |
+| `analysis_status` | VARCHAR(20) | Required state: pending, completed, or failed |
+| `category` | VARCHAR(40) | Nullable until analysis is completed |
+| `priority` | VARCHAR(20) | Nullable until analysis is completed |
+| `sentiment` | VARCHAR(20) | Nullable until analysis is completed |
+| `intent` | VARCHAR(120) | Nullable short description of what the customer wants |
+| `response_draft` | TEXT | Nullable generated response; draft only, not auto-sent |
+| `needs_human_review` | BOOLEAN | Nullable until analysis determines review status |
 | `review_reason` | TEXT, nullable | Explanation for escalation |
 | `ai_provider` | VARCHAR(40), nullable | Provider name used for the analysis |
 | `ai_model` | VARCHAR(100), nullable | Model identifier used, when available |
@@ -152,4 +153,4 @@ Full request/response examples and error behavior are in `docs/API_SPECIFICATION
 - [x] Database schema defined.
 - [x] API contract defined.
 - [x] Initial repository structure created.
-- [ ] Repository pushed to the candidate's GitHub account (requires candidate's GitHub access).
+- [x] Repository pushed to the candidate's GitHub account (commit `f853e17`).

@@ -26,4 +26,4 @@ The project uses FastAPI, Pydantic, SQLAlchemy and SQLite, with a lightweight br
 4. Implement `GET /health`, `POST /tickets/analyze`, `GET /tickets` and `GET /tickets/{id}`.
 5. Add API tests and capture successful request/response evidence.
 
-**Repository status:** Initial local project structure prepared. Publishing to GitHub must be completed using the candidate's GitHub account and repository URL.
+**Repository status:** Published to the candidate's GitHub repository. Block 01 commit: `f853e17` (`docs: complete block 01 technical blueprint`). Local `main` was confirmed synchronized with `origin/main` at submission time.
